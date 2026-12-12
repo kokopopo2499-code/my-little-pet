@@ -1,5 +1,6 @@
 // ควบคุมเกม
 const STATS = { food: 'ความอิ่ม', water: 'น้ำ', happy: 'ความสุข', clean: 'ความสะอาด', energy: 'พลังงาน' };
+const ICONS = { food: '🍖', water: '💧', happy: '💖', clean: '🫧', energy: '⚡' };
 const DECAY_PER_HOUR = { food: 6, water: 8, happy: 4, clean: 3, energy: 4 };
 const ACTIONS = [
   { label: '🍖 ให้อาหาร', change: { food: 25 }, text: 'อร่อยจัง!', anim: 'food', prop: '🍖' },
@@ -18,7 +19,7 @@ const $ = id => document.getElementById(id);
 const clamp = n => Math.max(0, Math.min(100, n));
 
 function show(name) {
-  ['start', 'create', 'room', 'edit'].forEach(s => $('screen-' + s).hidden = s !== name);
+  ['start', 'create', 'room', 'edit', 'play'].forEach(s => $('screen-' + s).hidden = s !== name);
 }
 
 // ค่าสถานะลดลงตามเวลาจริง แม้ปิดเกม
@@ -34,11 +35,12 @@ function save() {
 }
 
 function render() {
+  renderGame();
   $('title').textContent = game.pet.name;
   $('owner').textContent = 'ผู้ดูแล: ' + game.player;
   $('stats').innerHTML = Object.keys(STATS).map(key => {
     const v = Math.round(game.stats[key]);
-    return `<div class="stat"><span>${STATS[key]}</span><div class="bar"><i class="${v < 30 ? 'low' : ''}" style="width:${v}%"></i></div><span>${v}</span></div>`;
+    return `<div class="stat" title="${STATS[key]}"><b>${ICONS[key]}</b><div class="bar"><i class="${v < 30 ? 'low' : ''}" style="width:${v}%"></i></div>${v}</div>`;
   }).join('');
   const sad = Object.values(game.stats).some(v => v < 30);
   const hasPhoto = Boolean(game.pet.photo);
@@ -51,7 +53,7 @@ function render() {
     img.src = game.pet.photo;
     $('room-pet').replaceChildren(img);
   } else {
-    $('room-pet').innerHTML = drawPet(game.pet.type, tempMood || (sad ? 'sad' : 'happy'), game.pet.look);
+    $('room-pet').innerHTML = drawPet(game.pet.type, tempMood || (sad ? 'sad' : 'happy'), game.pet.look, stageId());
   }
   $('btn-view').hidden = !hasPhoto;
   $('btn-view').textContent = showPhoto ? '🎨 ดูตัวการ์ตูน' : '📷 ดูรูปจริง';
@@ -138,9 +140,16 @@ function act(action) {
     render();
     return;
   }
+  checkDaily();
+  // เควสนับทุกครั้ง แต่แต้มโบนัสได้เฉพาะตอนที่สัตว์ต้องการจริง
+  const main = Object.keys(action.change)[0];
+  const needed = game.stats[main] < 90;
+  game.daily.count[action.anim] = (game.daily.count[action.anim] || 0) + 1;
   for (const key in action.change) game.stats[key] = clamp(game.stats[key] + action.change[key]);
-  $('message').textContent = action.text;
   animate(action.anim, action.prop, action.mood || 'happy');
+  const grew = needed ? addXp(5) : '';
+  $('message').textContent = grew || action.text + (needed ? ' +5 แต้ม' : ' (ยังไม่ต้องการ ไม่ได้แต้ม)');
+  render();
   save();
 }
 
@@ -161,6 +170,7 @@ function animate(anim, prop, mood) {
 
 function enterRoom() {
   applyTime();
+  checkDaily();
   show('room');
   render();
   save();
@@ -168,12 +178,16 @@ function enterRoom() {
 
 ACTIONS.forEach(action => {
   const b = document.createElement('button');
-  b.textContent = action.label;
+  const [icon, ...words] = action.label.split(' ');
+  b.innerHTML = `${icon}<span>${words.join(' ')}</span>`;
   b.onclick = () => act(action);
   $('actions').appendChild(b);
 });
 
-$('start-pet').innerHTML = drawPet('cat', 'happy');
+initGame();
+$('start-pet').innerHTML = game
+  ? drawPet(game.pet.type, 'happy', game.pet.look)
+  : drawPet('cat', 'happy');
 if (game) $('btn-start').textContent = 'เล่นต่อ';
 $('btn-start').onclick = () => game ? enterRoom() : show('create');
 
@@ -210,7 +224,7 @@ const LOOK_KEYS = ['ears', 'muzzle', 'pattern', 'tail', 'main', 'patch'];
 let pickTarget = 'main';
 
 const readLook = () => Object.fromEntries(LOOK_KEYS.map(k => [k, $('look-' + k).value]));
-const preview = () => $('edit-pet').innerHTML = drawPet(game.pet.type, 'happy', readLook());
+const preview = () => $('edit-pet').innerHTML = drawPet(game.pet.type, 'happy', readLook(), stageId());
 
 function setPick(target) {
   pickTarget = target;

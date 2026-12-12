@@ -1,23 +1,26 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#ffefe3">
 <title>MY LITTLE PET</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main>
   <section id="screen-start" class="screen">
-    <h1>🐾 MY LITTLE PET</h1>
-    <p>เพื่อนตัวน้อยของคุณ</p>
-    <div class="hero" id="start-pet"></div>
+    <h1 class="logo">MY LITTLE PET</h1>
+    <p>เลี้ยงเพื่อนตัวน้อยของคุณ ตั้งแต่ตัวจิ๋วจนโต</p>
+    <div class="card sky"><div class="hero idle" id="start-pet"></div></div>
     <button id="btn-start" class="primary">เริ่มเกม</button>
   </section>
 
   <section id="screen-create" class="screen" hidden>
     <h2>สร้างโปรไฟล์</h2>
-    <form id="form-create">
+    <form id="form-create" class="card">
       <label>ชื่อผู้เล่น <input id="player-name" maxlength="20" required></label>
       <label>ชื่อสัตว์เลี้ยง <input id="pet-name" maxlength="20" required></label>
       <label>ประเภทสัตว์
@@ -35,27 +38,78 @@
   </section>
 
   <section id="screen-room" class="screen" hidden>
-    <header>
-      <h2 id="title"></h2>
-      <small id="owner"></small>
+    <header class="card top">
+      <div class="who"><h2 id="title"></h2><small id="owner"></small></div>
+      <div class="grow">
+        <b id="stage"></b>
+        <div class="bar xp"><i id="xp-fill"></i></div>
+        <small id="xp-text"></small>
+      </div>
     </header>
     <div id="stats"></div>
-    <div class="room"><div id="room-pet" class="hero"></div><span id="prop" aria-hidden="true"></span></div>
-    <button id="btn-edit">✏️ ปั้นตัวการ์ตูนให้เหมือน</button>
-    <div class="row">
+    <div class="room scene-room">
+      <svg class="scene" viewBox="0 0 360 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <rect width="360" height="190" fill="#ffe3cf"/>
+        <g fill="#ffd2b6"><circle cx="30" cy="30" r="5"/><circle cx="90" cy="70" r="5"/><circle cx="180" cy="25" r="5"/><circle cx="240" cy="80" r="5"/><circle cx="340" cy="140" r="5"/><circle cx="25" cy="130" r="5"/></g>
+        <rect x="245" y="22" width="90" height="80" rx="14" fill="#fff"/>
+        <rect x="252" y="29" width="76" height="66" rx="9" fill="#aee0ff"/>
+        <circle cx="308" cy="48" r="11" fill="#ffd95a"/>
+        <path d="M252 95 q22 -30 44 -8 q14 -14 32 0 v8z" fill="#8fd18b"/>
+        <path d="M290 29 v66 M252 62 h76" stroke="#fff" stroke-width="5"/>
+        <path d="M20 92 h85" stroke="#b98159" stroke-width="7" stroke-linecap="round"/>
+        <rect x="32" y="64" width="18" height="26" rx="4" fill="#7db8e8"/><rect x="54" y="70" width="14" height="20" rx="4" fill="#ff9d8a"/><circle cx="87" cy="79" r="10" fill="#8fd18b"/>
+        <rect y="185" width="360" height="85" fill="#d9a06f"/>
+        <path d="M0 212 h360 M0 242 h360 M70 185 v27 M200 212 v30 M300 185 v27 M120 242 v28" stroke="#c48b5c" stroke-width="2"/>
+        <ellipse cx="180" cy="238" rx="115" ry="26" fill="#ff9d8a"/><ellipse cx="180" cy="238" rx="88" ry="18" fill="#ffc2b3"/>
+        <ellipse cx="48" cy="216" rx="46" ry="20" fill="#7d8fd6"/><ellipse cx="48" cy="210" rx="34" ry="12" fill="#c5cef5"/>
+        <path d="M296 222 h48 l-8 20 h-32z" fill="#e8645a"/><ellipse cx="320" cy="222" rx="24" ry="7" fill="#9a5b32"/>
+      </svg>
+      <div id="room-pet" class="hero"></div><span id="prop" aria-hidden="true"></span>
+    </div>
+    <p id="message" aria-live="polite"></p>
+
+    <div id="tab-home" class="tab">
+      <div id="actions"></div>
+      <div id="tricks" class="row"></div>
+    </div>
+    <div id="tab-quests" class="tab" hidden>
+      <h3>เควสประจำวัน</h3>
+      <div id="quests"></div>
+    </div>
+    <div id="tab-games" class="tab" hidden>
+      <div class="card">
+        <h3>🦴 เกมรับขนม</h3>
+        <p>ลากนิ้วพาสัตว์เลี้ยงไปรับขนม หลบถุงเท้าเหม็น เวลา 30 วินาที</p>
+        <button id="btn-game" class="primary">เล่นเลย</button>
+      </div>
+    </div>
+    <div id="tab-more" class="tab" hidden>
+      <button id="btn-edit">✏️ ปั้นตัวการ์ตูนให้เหมือน</button>
       <button id="btn-view" hidden></button>
       <button id="btn-photo"></button>
+      <input type="file" id="room-photo" accept="image/jpeg,image/png,image/webp" hidden>
+      <button id="btn-reset" class="link">ลบเซฟและเริ่มใหม่</button>
     </div>
-    <input type="file" id="room-photo" accept="image/jpeg,image/png,image/webp" hidden>
-    <p id="message" aria-live="polite"></p>
-    <div id="actions"></div>
-    <button id="btn-reset" class="link">ลบเซฟและเริ่มใหม่</button>
+
+    <nav>
+      <button data-tab="home" class="active">🏠<span>ห้อง</span></button>
+      <button data-tab="quests">📋<span>เควส</span></button>
+      <button data-tab="games">🎮<span>มินิเกม</span></button>
+      <button data-tab="more">🎨<span>แต่งตัว</span></button>
+    </nav>
   </section>
+
+  <section id="screen-play" class="screen" hidden>
+    <div class="row hud"><b id="score"></b><b id="time"></b></div>
+    <div id="field"></div>
+    <button id="btn-quit">ออกจากเกม</button>
+  </section>
+
   <section id="screen-edit" class="screen" hidden>
     <h2>ปั้นตัวการ์ตูน</h2>
     <p>โหมดปั้นเอง (ไม่ใช่ AI)</p>
-    <div class="room"><div id="edit-pet" class="hero idle"></div></div>
-    <form id="form-look">
+    <div class="card sky"><div id="edit-pet" class="hero idle"></div></div>
+    <form id="form-look" class="card">
       <label>ทรงหู <select id="look-ears"><option value="pointed">หูตั้ง</option><option value="floppy">หูตูบ</option><option value="folded">หูพับ (แบบปั๊ก)</option></select></label>
       <label>ทรงหน้า <select id="look-muzzle"><option value="normal">หน้าปกติ</option><option value="flat">หน้าสั้น (แบบปั๊ก)</option></select></label>
       <label>ลาย <select id="look-pattern"><option value="none">สีพื้น</option><option value="mask">แต้มรอบตาสองข้าง</option><option value="half">ครึ่งหน้า</option><option value="spots">ลายจุด</option><option value="stripes">ลายทาง</option></select></label>
@@ -75,8 +129,9 @@
     </form>
   </section>
 </main>
-<script src="storage.js?v=4"></script>
-<script src="pet.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="storage.js?v=5"></script>
+<script src="pet.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

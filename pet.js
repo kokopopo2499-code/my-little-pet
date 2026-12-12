@@ -7,7 +7,10 @@ function defaultLook(type) {
     : { ears: 'pointed', muzzle: 'normal', pattern: 'none', tail: 'long', main: '#f2a65a', patch: '#c9762f' };
 }
 
-function drawPet(type, mood, look) {
+function drawPet(type, mood, look, stage = 'adult') {
+  const size = { baby: .68, child: .84, adult: 1 }[stage];
+  const headSize = { baby: 1.14, child: 1.06, adult: 1 }[stage];
+  const collar = stage === 'adult' ? '#e8504f' : '#4f9be8';
   const L = Object.assign(defaultLook(type), look);
   const id = 'p' + (++petId);
   const shade = shape => shape.replace('FILL', `url(#${id}s)`);
@@ -59,10 +62,13 @@ function drawPet(type, mood, look) {
       </radialGradient>${clip}
     </defs>
     <ellipse cx="120" cy="217" rx="72" ry="7" fill="#000" opacity=".15"/>
+    <g transform="translate(120 217) scale(${size}) translate(-120 -217)">
     <g class="tail">${tails[L.tail]}</g>
     ${leg(70, 'a')}${leg(145, 'b')}
     ${part('<ellipse cx="120" cy="170" rx="54" ry="40" fill="FILL"/>', L.main)}
     ${leg(92, 'b')}${leg(123, 'a')}
+    ${stage === 'baby' ? '' : `<path d="M82 146 q38 22 76 0" stroke="${collar}" stroke-width="9" fill="none"/><circle cx="120" cy="162" r="7" fill="#ffd34d"/>`}
+    <g transform="translate(120 150) scale(${headSize}) translate(-120 -150)">
     <g class="head">
       ${L.ears === 'pointed' ? ears.pointed : ''}
       <circle cx="120" cy="92" r="62" fill="${L.main}"/>
@@ -70,6 +76,8 @@ function drawPet(type, mood, look) {
       <circle cx="120" cy="92" r="62" fill="url(#${id}s)"/>
       ${L.ears === 'pointed' ? '' : ears[L.ears]}
       ${muzzle}${tongue}${mouth}${eyes}
+    </g>
+    </g>
     </g>
   </svg>`;
 }
