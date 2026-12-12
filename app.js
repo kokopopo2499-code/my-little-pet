@@ -2,22 +2,23 @@
 const STATS = { food: 'ความอิ่ม', water: 'น้ำ', happy: 'ความสุข', clean: 'ความสะอาด', energy: 'พลังงาน' };
 const DECAY_PER_HOUR = { food: 6, water: 8, happy: 4, clean: 3, energy: 4 };
 const ACTIONS = [
-  { label: '🍖 ให้อาหาร', change: { food: 25 }, text: 'อร่อยจัง!' },
-  { label: '💧 ให้น้ำ', change: { water: 30 }, text: 'ชื่นใจ!' },
-  { label: '🛁 อาบน้ำ', change: { clean: 35, happy: -3 }, text: 'ตัวหอมแล้ว' },
-  { label: '🎾 เล่น', change: { happy: 25, energy: -15, food: -5 }, text: 'สนุกมาก!', need: 15 },
-  { label: '😴 พักผ่อน', change: { energy: 35 }, text: 'ครอกฟี้...', mood: 'sleep' }
+  { label: '🍖 ให้อาหาร', change: { food: 25 }, text: 'อร่อยจัง!', anim: 'food', prop: '🍖' },
+  { label: '💧 ให้น้ำ', change: { water: 30 }, text: 'ชื่นใจ!', anim: 'water', prop: '💧' },
+  { label: '🛁 อาบน้ำ', change: { clean: 35, happy: -3 }, text: 'ตัวหอมแล้ว', anim: 'bath', prop: '🫧' },
+  { label: '🎾 เล่น', change: { happy: 25, energy: -15, food: -5 }, text: 'สนุกมาก!', need: 15, anim: 'play', prop: '🎾' },
+  { label: '😴 พักผ่อน', change: { energy: 35 }, text: 'ครอกฟี้...', mood: 'sleep', anim: 'sleep', prop: '💤' }
 ];
 
 let game = Storage.load();
 let moodTimer = null;
 let tempMood = null;
+let tempAnim = null;
 
 const $ = id => document.getElementById(id);
 const clamp = n => Math.max(0, Math.min(100, n));
 
 function show(name) {
-  ['start', 'create', 'room'].forEach(s => $('screen-' + s).hidden = s !== name);
+  ['start', 'create', 'room', 'edit'].forEach(s => $('screen-' + s).hidden = s !== name);
 }
 
 // ค่าสถานะลดลงตามเวลาจริง แม้ปิดเกม
@@ -41,6 +42,7 @@ function render() {
   }).join('');
   const sad = Object.values(game.stats).some(v => v < 30);
   const hasPhoto = Boolean(game.pet.photo);
+  $('room-pet').className = 'hero ' + (tempAnim ? 'act-' + tempAnim : 'idle');
   const showPhoto = hasPhoto && game.view === 'photo';
   if (showPhoto) {
     const img = document.createElement('img');
@@ -49,7 +51,7 @@ function render() {
     img.src = game.pet.photo;
     $('room-pet').replaceChildren(img);
   } else {
-    $('room-pet').innerHTML = drawPet(game.pet.type, tempMood || (sad ? 'sad' : 'happy'));
+    $('room-pet').innerHTML = drawPet(game.pet.type, tempMood || (sad ? 'sad' : 'happy'), game.pet.look);
   }
   $('btn-view').hidden = !hasPhoto;
   $('btn-view').textContent = showPhoto ? '🎨 ดูตัวการ์ตูน' : '📷 ดูรูปจริง';
@@ -138,14 +140,23 @@ function act(action) {
   }
   for (const key in action.change) game.stats[key] = clamp(game.stats[key] + action.change[key]);
   $('message').textContent = action.text;
-  tempMood = action.mood || 'happy';
-  clearTimeout(moodTimer);
-  moodTimer = setTimeout(() => { tempMood = null; render(); }, 2000);
-  render();
+  animate(action.anim, action.prop, action.mood || 'happy');
   save();
-  const box = $('room-pet');
-  box.classList.remove('jump');
-  if (!action.mood) { void box.offsetWidth; box.classList.add('jump'); }
+}
+
+// เล่นท่าทางชั่วคราว แล้วกลับมาเดินเล่น
+function animate(anim, prop, mood) {
+  tempAnim = anim;
+  tempMood = mood;
+  $('prop').textContent = prop;
+  clearTimeout(moodTimer);
+  moodTimer = setTimeout(() => {
+    tempAnim = null;
+    tempMood = null;
+    $('prop').textContent = '';
+    render();
+  }, 3000);
+  render();
 }
 
 function enterRoom() {
@@ -191,3 +202,76 @@ $('btn-reset').onclick = () => {
 setInterval(() => {
   if (game && !$('screen-room').hidden) { applyTime(); render(); save(); }
 }, 30000);
+
+$('room-pet').onclick = () => animate('jump', '💕', 'happy');
+
+// ---------- ปั้นตัวการ์ตูน ----------
+const LOOK_KEYS = ['ears', 'muzzle', 'pattern', 'tail', 'main', 'patch'];
+let pickTarget = 'main';
+
+const readLook = () => Object.fromEntries(LOOK_KEYS.map(k => [k, $('look-' + k).value]));
+const preview = () => $('edit-pet').innerHTML = drawPet(game.pet.type, 'happy', readLook());
+
+function setPick(target) {
+  pickTarget = target;
+  $('pick-main').classList.toggle('on', target === 'main');
+  $('pick-patch').classList.toggle('on', target === 'patch');
+}
+
+$('btn-edit').onclick = () => {
+  const look = Object.assign(defaultLook(game.pet.type), game.pet.look);
+  LOOK_KEYS.forEach(k => $('look-' + k).value = look[k]);
+  $('picker').hidden = !game.pet.photo;
+  if (game.pet.photo) {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = $('pick-canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+    };
+    img.src = game.pet.photo;
+  }
+  setPick('main');
+  preview();
+  show('edit');
+  window.scrollTo(0, 0);
+};
+
+$('form-look').oninput = preview;
+$('pick-main').onclick = () => setPick('main');
+$('pick-patch').onclick = () => setPick('patch');
+
+// ดูดสีเฉลี่ยจากจุดที่แตะ
+$('pick-canvas').onclick = e => {
+  const canvas = $('pick-canvas');
+  const box = canvas.getBoundingClientRect();
+  const x = Math.round((e.clientX - box.left) * canvas.width / box.width);
+  const y = Math.round((e.clientY - box.top) * canvas.height / box.height);
+  const data = canvas.getContext('2d').getImageData(Math.max(0, x - 4), Math.max(0, y - 4), 9, 9).data;
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (!data[i + 3]) continue;
+    for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+    count++;
+  }
+  if (!count) return;
+  $('look-' + pickTarget).value = '#' + sum.map(v => Math.round(v / count).toString(16).padStart(2, '0')).join('');
+  preview();
+};
+
+$('form-look').onsubmit = e => {
+  e.preventDefault();
+  const old = { look: game.pet.look, view: game.view };
+  game.pet.look = readLook();
+  game.view = 'cartoon';
+  const ok = Storage.save(game);
+  if (!ok) { game.pet.look = old.look; game.view = old.view; }
+  show('room');
+  $('message').textContent = ok ? 'บันทึกตัวการ์ตูนแล้ว' : 'บันทึกไม่ได้ พื้นที่ไม่พอ';
+  render();
+  window.scrollTo(0, 0);
+};
+
+$('btn-cancel').onclick = () => { show('room'); render(); window.scrollTo(0, 0); };

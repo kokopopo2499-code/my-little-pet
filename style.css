@@ -24,6 +24,40 @@ input, select { width: 100%; padding: 12px; margin-top: 4px; border: 2px solid #
 .photo { width: 220px; max-width: 100%; max-height: 260px; object-fit: contain; border-radius: 18px; margin: 0 auto; }
 .row { display: flex; gap: 10px; }
 .row button { flex: 1; }
-.hero.jump img, .hero.jump svg { animation: jump .6s ease 2; }
-@keyframes breathe { 50% { transform: scale(1.03, .97); } }
-@keyframes jump { 50% { transform: translateY(-24px); } }
+.room { position: relative; overflow: hidden; }
+#prop { position: absolute; left: 12px; bottom: 12px; font-size: 48px; }
+#room-pet { cursor: pointer; }
+.on { outline: 3px solid #ff8a5c; }
+#pick-canvas { width: 100%; border-radius: 14px; margin-top: 10px; }
+input[type=color] { height: 52px; padding: 4px; }
+.hero svg { overflow: visible; }
+.hero svg g { transform-box: fill-box; }
+.tail { transform-origin: 0% 100%; animation: wag .7s ease-in-out infinite alternate; }
+.head { transform-origin: 50% 90%; animation: tilt 5s ease-in-out infinite; }
+.eyes { transform-origin: center; animation: blink 4s infinite; }
+.ear { transform-origin: 50% 20%; animation: twitch 3.5s infinite; }
+.leg { transform-origin: 50% 0%; }
+.idle svg { animation: stroll 12s ease-in-out infinite; }
+.idle .leg.a { animation: step 12s infinite; }
+.idle .leg.b { animation: step 12s .2s infinite; }
+.act-jump svg { animation: jump .6s ease infinite; }
+.act-play svg { animation: run 1.2s linear infinite; }
+.act-play .leg.a { animation: kick .3s infinite alternate; }
+.act-play .leg.b { animation: kick .3s .3s infinite alternate; }
+.act-play .tail, .act-food .tail { animation-duration: .2s; }
+.act-food .head, .act-water .head { animation: eat .5s ease-in-out infinite; }
+.act-bath svg { animation: shake .25s linear infinite; }
+.act-sleep svg { transform: scaleY(.88); animation: breathe 2s ease-in-out infinite; }
+.act-sleep .tail, .act-sleep .ear { animation: none; }
+@keyframes breathe { 50% { transform: scale(1.03, .92); } }
+@keyframes wag { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
+@keyframes tilt { 0%,60%,100% { transform: rotate(0); } 70%,80% { transform: rotate(8deg); } }
+@keyframes blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes twitch { 0%,88%,100% { transform: rotate(0); } 92% { transform: rotate(8deg); } }
+@keyframes stroll { 0%,10% { transform: translateX(0); } 30%,45% { transform: translateX(-55px); } 65%,80% { transform: translateX(55px); } 95%,100% { transform: translateX(0); } }
+@keyframes step { 0%,10%,30%,45%,65%,80%,95%,100% { transform: translateY(0); } 13%,19%,25%,49%,55%,61%,85%,91% { transform: translateY(-8px); } 16%,22%,28%,52%,58%,64%,82%,88% { transform: translateY(0); } }
+@keyframes kick { to { transform: translateY(-14px); } }
+@keyframes run { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-60px,-22px); } 50% { transform: translate(0,0); } 75% { transform: translate(60px,-22px); } }
+@keyframes jump { 50% { transform: translateY(-28px); } }
+@keyframes eat { 50% { transform: translateY(14px); } }
+@keyframes shake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }

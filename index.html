@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MY LITTLE PET</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main>
@@ -40,7 +40,8 @@
       <small id="owner"></small>
     </header>
     <div id="stats"></div>
-    <div class="room"><div id="room-pet" class="hero"></div></div>
+    <div class="room"><div id="room-pet" class="hero"></div><span id="prop" aria-hidden="true"></span></div>
+    <button id="btn-edit">✏️ ปั้นตัวการ์ตูนให้เหมือน</button>
     <div class="row">
       <button id="btn-view" hidden></button>
       <button id="btn-photo"></button>
@@ -50,9 +51,32 @@
     <div id="actions"></div>
     <button id="btn-reset" class="link">ลบเซฟและเริ่มใหม่</button>
   </section>
+  <section id="screen-edit" class="screen" hidden>
+    <h2>ปั้นตัวการ์ตูน</h2>
+    <p>โหมดปั้นเอง (ไม่ใช่ AI)</p>
+    <div class="room"><div id="edit-pet" class="hero idle"></div></div>
+    <form id="form-look">
+      <label>ทรงหู <select id="look-ears"><option value="pointed">หูตั้ง</option><option value="floppy">หูตูบ</option><option value="folded">หูพับ (แบบปั๊ก)</option></select></label>
+      <label>ทรงหน้า <select id="look-muzzle"><option value="normal">หน้าปกติ</option><option value="flat">หน้าสั้น (แบบปั๊ก)</option></select></label>
+      <label>ลาย <select id="look-pattern"><option value="none">สีพื้น</option><option value="mask">แต้มรอบตาสองข้าง</option><option value="half">ครึ่งหน้า</option><option value="spots">ลายจุด</option><option value="stripes">ลายทาง</option></select></label>
+      <label>หาง <select id="look-tail"><option value="long">หางยาว</option><option value="short">หางสั้น</option><option value="curl">หางม้วน</option></select></label>
+      <label>สีหลัก <input type="color" id="look-main"></label>
+      <label>สีลายและหู <input type="color" id="look-patch"></label>
+      <div id="picker">
+        <p>ดูดสีจากรูป: เลือกปุ่ม แล้วแตะบนรูป</p>
+        <div class="row">
+          <button type="button" id="pick-main" class="on">ดูดสีหลัก</button>
+          <button type="button" id="pick-patch">ดูดสีลาย</button>
+        </div>
+        <canvas id="pick-canvas"></canvas>
+      </div>
+      <button class="primary">บันทึกตัวการ์ตูน</button>
+      <button type="button" id="btn-cancel">ยกเลิก</button>
+    </form>
+  </section>
 </main>
-<script src="storage.js?v=3"></script>
-<script src="pet.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="storage.js?v=4"></script>
+<script src="pet.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
