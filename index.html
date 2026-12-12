@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MY LITTLE PET</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="screen-start" class="screen">
+    <h1>🐾 MY LITTLE PET</h1>
+    <p>เพื่อนตัวน้อยของคุณ</p>
+    <div class="hero" id="start-pet"></div>
+    <button id="btn-start" class="primary">เริ่มเกม</button>
+  </section>
+
+  <section id="screen-create" class="screen" hidden>
+    <h2>สร้างโปรไฟล์</h2>
+    <form id="form-create">
+      <label>ชื่อผู้เล่น <input id="player-name" maxlength="20" required></label>
+      <label>ชื่อสัตว์เลี้ยง <input id="pet-name" maxlength="20" required></label>
+      <label>ประเภทสัตว์
+        <select id="pet-type">
+          <option value="cat">แมว</option>
+          <option value="dog">หมา</option>
+        </select>
+      </label>
+      <button class="primary">สร้างสัตว์เลี้ยง</button>
+    </form>
+  </section>
+
+  <section id="screen-room" class="screen" hidden>
+    <header>
+      <h2 id="title"></h2>
+      <small id="owner"></small>
+    </header>
+    <div id="stats"></div>
+    <div class="room"><div id="room-pet" class="hero"></div></div>
+    <p id="message" aria-live="polite"></p>
+    <div id="actions"></div>
+    <button id="btn-reset" class="link">ลบเซฟและเริ่มใหม่</button>
+  </section>
+</main>
+<script src="storage.js"></script>
+<script src="pet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
