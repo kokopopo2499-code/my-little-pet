@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffefe3">
 <title>MY LITTLE PET</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main>
@@ -47,6 +47,7 @@
       </div>
     </header>
     <div id="stats"></div>
+    <p id="sickbar" hidden>🤒 ป่วยอยู่ กด “พาไปหาหมอ” หรือใช้ยา</p>
     <div class="room scene-room">
       <svg class="scene" viewBox="0 0 360 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <rect width="360" height="190" fill="#ffe3cf"/>
@@ -71,17 +72,23 @@
     <div id="tab-home" class="tab">
       <div id="actions"></div>
       <div id="tricks" class="row"></div>
+      <button id="btn-vet">🏥 พาไปหาหมอ</button>
+      <small>ลากนิ้วบนตัวเพื่อหมุนดู • แตะเพื่อให้กระโดด</small>
     </div>
     <div id="tab-quests" class="tab" hidden>
       <h3>เควสประจำวัน</h3>
       <div id="quests"></div>
     </div>
     <div id="tab-games" class="tab" hidden>
-      <div class="card">
-        <h3>🦴 เกมรับขนม</h3>
-        <p>ลากนิ้วพาสัตว์เลี้ยงไปรับขนม หลบถุงเท้าเหม็น เวลา 30 วินาที</p>
-        <button id="btn-game" class="primary">เล่นเลย</button>
-      </div>
+      <div class="card"><h3>🦴 รับขนม</h3><p>ลากนิ้วรับขนม หลบถุงเท้า 30 วินาที</p><button class="primary" data-game="catch">เล่นเลย</button></div>
+      <div class="card"><h3>🫧 ตีฟองสบู่</h3><p>แตะฟองให้แตก ระวังผึ้ง 20 วินาที</p><button class="primary" data-game="bubble">เล่นเลย</button></div>
+      <div class="card"><h3>🃏 จับคู่ภาพ</h3><p>เปิดการ์ดหาคู่ให้ครบ 6 คู่ 45 วินาที</p><button class="primary" data-game="memory">เล่นเลย</button></div>
+    </div>
+    <div id="tab-shop" class="tab" hidden>
+      <h3>🍱 อาหารและยา</h3>
+      <div id="shop-food"></div>
+      <h3>👕 เสื้อผ้า</h3>
+      <div id="shop-clothes"></div>
     </div>
     <div id="tab-more" class="tab" hidden>
       <button id="btn-edit">✏️ ปั้นตัวการ์ตูนให้เหมือน</button>
@@ -94,7 +101,8 @@
     <nav>
       <button data-tab="home" class="active">🏠<span>ห้อง</span></button>
       <button data-tab="quests">📋<span>เควส</span></button>
-      <button data-tab="games">🎮<span>มินิเกม</span></button>
+      <button data-tab="games">🎮<span>เกม</span></button>
+      <button data-tab="shop">🛍️<span>ร้านค้า</span></button>
       <button data-tab="more">🎨<span>แต่งตัว</span></button>
     </nav>
   </section>
@@ -103,6 +111,15 @@
     <div class="row hud"><b id="score"></b><b id="time"></b></div>
     <div id="field"></div>
     <button id="btn-quit">ออกจากเกม</button>
+  </section>
+
+  <section id="screen-vet" class="screen" hidden>
+    <h2>🏥 คลินิกสัตว์เลี้ยง</h2>
+    <div class="card clinic"><div id="vet-pet" class="hero"></div></div>
+    <p id="vet-text" class="card"></p>
+    <button id="btn-check" class="primary">🩺 ตรวจอาการ</button>
+    <button id="btn-treat" class="primary" hidden></button>
+    <button id="btn-leave">กลับบ้าน</button>
   </section>
 
   <section id="screen-edit" class="screen" hidden>
@@ -129,9 +146,11 @@
     </form>
   </section>
 </main>
-<script src="storage.js?v=5"></script>
-<script src="pet.js?v=5"></script>
-<script src="game.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="storage.js?v=6"></script>
+<script src="pet.js?v=6"></script>
+<script src="pet3d.js?v=6"></script>
+<script src="game.js?v=6"></script>
+<script src="shop.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

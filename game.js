@@ -9,7 +9,7 @@ const QUESTS = [
   { key: 'water', name: 'ให้น้ำ 2 ครั้ง', goal: 2, xp: 20 },
   { key: 'bath', name: 'อาบน้ำ 1 ครั้ง', goal: 1, xp: 20 },
   { key: 'play', name: 'เล่นด้วย 1 ครั้ง', goal: 1, xp: 20 },
-  { key: 'mini', name: 'เกมรับขนมให้ได้ 10 คะแนน', goal: 10, xp: 40 }
+  { key: 'mini', name: 'มินิเกมใดก็ได้ 10 คะแนน', goal: 10, xp: 40 }
 ];
 const TRICKS = [
   { anim: 'spin', label: '🌀 หมุนตัว', stage: 1 },
@@ -21,6 +21,7 @@ const stageId = () => STAGES[stageIndex()].id;
 
 // เติมข้อมูลใหม่ให้เซฟเก่า และรีเซ็ตเควสเมื่อขึ้นวันใหม่
 function checkDaily() {
+  ensureData();
   game.xp = game.xp || 0;
   const today = new Date().toLocaleDateString('sv');
   if (!game.daily || game.daily.date !== today) game.daily = { date: today, count: {}, claimed: {} };
@@ -58,7 +59,7 @@ function renderQuests() {
     const done = Math.min(q.goal, game.daily.count[q.key] || 0);
     const row = document.createElement('div');
     row.className = 'card quest';
-    row.innerHTML = `<div>${q.name}<br><small>${done}/${q.goal} • +${q.xp} แต้ม</small></div>`;
+    row.innerHTML = `<div>${q.name}<br><small>${done}/${q.goal} • +${q.xp} แต้ม 🪙${q.xp}</small></div>`;
     if (game.daily.claimed[q.key]) {
       row.append('✅');
     } else if (done >= q.goal) {
@@ -67,8 +68,9 @@ function renderQuests() {
       b.textContent = 'รับรางวัล';
       b.onclick = () => {
         game.daily.claimed[q.key] = true;
+        game.coins += q.xp;
         const grew = addXp(q.xp);
-        $('message').textContent = grew || `ได้ ${q.xp} แต้มเติบโต`;
+        $('message').textContent = grew || `ได้ ${q.xp} แต้ม และ ${q.xp} เหรียญ`;
         render();
         save();
       };
@@ -96,28 +98,53 @@ function renderTricks() {
   }));
 }
 
-// ---------- มินิเกมรับขนม ----------
+// ---------- มินิเกม ----------
 let mini = null;
+const TIMES = { catch: 30, bubble: 20, memory: 45 };
 
-function startMini() {
+function startMini(type) {
   applyTime();
-  if (game.stats.energy < 10) {
-    $('message').textContent = 'เหนื่อยเกินไป ให้พักก่อนนะ';
-    return;
-  }
+  if (game.sick) return say('ป่วยอยู่ พาไปหาหมอก่อนนะ');
+  if (game.stats.energy < 10) return say('เหนื่อยเกินไป ให้พักก่อนนะ');
   show('play');
   window.scrollTo(0, 0);
   const field = $('field');
-  field.innerHTML = `<div id="catcher">${drawPet(game.pet.type, 'happy', game.pet.look, stageId())}</div>`;
-  mini = { score: 0, left: 30, spawn: 0, x: field.clientWidth / 2, items: [], last: performance.now() };
-  $('catcher').style.left = mini.x + 'px';
+  field.className = 'field-' + type;
+  field.innerHTML = '';
+  mini = { type, score: 0, left: TIMES[type], spawn: 0, x: 0, items: [], open: [], pairs: 0, last: performance.now() };
+  if (type === 'catch') {
+    field.innerHTML = '<div id="catcher"><div id="catch-pet" class="hero"></div></div>';
+    mini.x = field.clientWidth / 2;
+    $('catcher').style.left = mini.x + 'px';
+    petView($('catch-pet'), { mood: 'happy' });
+  }
+  if (type === 'memory') dealCards(field);
   hud();
   mini.frame = requestAnimationFrame(tick);
 }
 
 function hud() {
-  $('score').textContent = '🦴 ' + mini.score;
+  $('score').textContent = '⭐ ' + mini.score;
   $('time').textContent = '⏱️ ' + Math.ceil(mini.left);
+}
+
+function spawn(text, x, y, speed, bad) {
+  const el = document.createElement('span');
+  el.className = 'item';
+  el.textContent = text;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  const item = { el, bad, x, y, speed };
+  if (mini.type === 'bubble') {
+    el.onpointerdown = () => {
+      mini.score = Math.max(0, mini.score + (bad ? -2 : 1));
+      el.remove();
+      mini.items = mini.items.filter(i => i !== item);
+      hud();
+    };
+  }
+  $('field').appendChild(el);
+  mini.items.push(item);
 }
 
 function tick(t) {
@@ -126,25 +153,24 @@ function tick(t) {
   mini.last = t;
   mini.left -= dt;
   mini.spawn -= dt;
-  if (mini.spawn <= 0) {
-    mini.spawn = 0.6;
-    const bad = Math.random() < 0.25;
-    const el = document.createElement('span');
-    el.className = 'item';
-    el.textContent = bad ? '🧦' : ['🦴', '🍖', '🍪'][Math.floor(Math.random() * 3)];
-    const item = { el, bad, x: 30 + Math.random() * (field.clientWidth - 60), y: -20, speed: 150 + Math.random() * 90 };
-    el.style.left = item.x + 'px';
-    el.style.top = item.y + 'px';
-    field.appendChild(el);
-    mini.items.push(item);
+  const rx = () => 30 + Math.random() * (field.clientWidth - 60);
+  if (mini.type !== 'memory' && mini.spawn <= 0) {
+    const bad = Math.random() < 0.22;
+    if (mini.type === 'catch') {
+      mini.spawn = 0.6;
+      spawn(bad ? '🧦' : ['🦴', '🍖', '🍪'][Math.floor(Math.random() * 3)], rx(), -20, 150 + Math.random() * 90, bad);
+    } else {
+      mini.spawn = 0.5;
+      spawn(bad ? '🐝' : '🫧', rx(), field.clientHeight + 25, -(90 + Math.random() * 80), bad);
+    }
   }
   const catchY = field.clientHeight - 70;
   mini.items = mini.items.filter(item => {
     item.y += item.speed * dt;
     item.el.style.top = item.y + 'px';
-    const caught = item.y > catchY - 25 && item.y < catchY + 35 && Math.abs(item.x - mini.x) < 52;
+    const caught = mini.type === 'catch' && item.y > catchY - 25 && item.y < catchY + 35 && Math.abs(item.x - mini.x) < 52;
     if (caught) mini.score = Math.max(0, mini.score + (item.bad ? -2 : 1));
-    if (caught || item.y > field.clientHeight) {
+    if (caught || item.y > field.clientHeight + 40 || item.y < -40) {
       item.el.remove();
       return false;
     }
@@ -155,25 +181,71 @@ function tick(t) {
   mini.frame = requestAnimationFrame(tick);
 }
 
+function dealCards(field) {
+  const icons = ['🦴', '🎾', '🐟', '🥕', '🧸', '🍪'];
+  const deck = [...icons, ...icons];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  deck.forEach(icon => {
+    const b = document.createElement('button');
+    b.className = 'flip';
+    b.dataset.icon = icon;
+    b.textContent = '🐾';
+    b.onclick = () => flip(b);
+    field.appendChild(b);
+  });
+}
+
+function flip(card) {
+  if (!mini || mini.open.length === 2 || mini.open.includes(card) || card.classList.contains('done')) return;
+  card.textContent = card.dataset.icon;
+  mini.open.push(card);
+  if (mini.open.length < 2) return;
+  const [a, b] = mini.open;
+  const round = mini;
+  if (a.dataset.icon === b.dataset.icon) {
+    a.classList.add('done');
+    b.classList.add('done');
+    mini.open = [];
+    mini.pairs++;
+    mini.score += 3;
+    if (mini.pairs === 6) {
+      mini.score += Math.ceil(mini.left / 4);
+      cancelAnimationFrame(mini.frame);
+      endMini();
+    } else hud();
+  } else {
+    setTimeout(() => {
+      if (mini !== round) return;
+      a.textContent = b.textContent = '🐾';
+      mini.open = [];
+    }, 700);
+  }
+}
+
 function endMini() {
   const score = mini.score;
   mini = null;
   applyTime();
+  const prize = Math.min(30, score);
   game.stats.happy = clamp(game.stats.happy + Math.min(25, score));
   game.stats.energy = clamp(game.stats.energy - 10);
   game.daily.count.mini = Math.max(game.daily.count.mini || 0, score);
-  const gained = Math.min(30, score);
-  const grew = addXp(gained);
+  game.coins += prize;
+  const grew = addXp(prize);
   save();
   const card = document.createElement('div');
   card.className = 'card result';
-  card.innerHTML = `<h2>ได้ ${score} คะแนน</h2><p>+${gained} แต้มเติบโต</p><p></p>`;
+  card.innerHTML = `<h2>ได้ ${score} คะแนน</h2><p>+${prize} แต้มเติบโต และ 🪙 ${prize}</p><p></p>`;
   card.lastChild.textContent = grew;
   const back = document.createElement('button');
   back.className = 'primary';
   back.textContent = 'กลับห้อง';
   back.onclick = leaveMini;
   card.appendChild(back);
+  $('field').className = '';
   $('field').replaceChildren(card);
 }
 
@@ -186,10 +258,10 @@ function leaveMini() {
 }
 
 function initGame() {
-  $('btn-game').onclick = startMini;
+  document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => startMini(b.dataset.game));
   $('btn-quit').onclick = leaveMini;
   const move = e => {
-    if (!mini) return;
+    if (!mini || mini.type !== 'catch') return;
     const box = $('field').getBoundingClientRect();
     mini.x = Math.max(40, Math.min(box.width - 40, e.clientX - box.left));
     $('catcher').style.left = mini.x + 'px';

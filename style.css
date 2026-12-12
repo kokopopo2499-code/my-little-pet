@@ -45,13 +45,13 @@ input[type=color] { height: 52px; padding: 4px; }
 .quest { flex-direction: row; align-items: center; text-align: left; margin-bottom: 8px; }
 .quest div:first-child { flex: 1; }
 .quest button { min-height: 44px; padding: 0 14px; font-size: 14px; }
-nav { position: sticky; bottom: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #ffffffee; padding: 6px; border-radius: 24px; box-shadow: 0 6px 20px #c9856a40; z-index: 3; }
+nav { position: sticky; bottom: 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; background: #ffffffee; padding: 6px; border-radius: 24px; box-shadow: 0 6px 20px #c9856a40; z-index: 3; }
 nav button { box-shadow: none; background: none; }
 nav button.active { background: #ffe3d3; }
 .hud { font-size: 20px; }
 #field { position: relative; height: 65vh; min-height: 380px; background: linear-gradient(#bfe4ff 82%, #8fd18b 82%); border-radius: 24px; overflow: hidden; touch-action: none; user-select: none; }
-#catcher { position: absolute; bottom: 8px; width: 96px; transform: translateX(-50%); pointer-events: none; }
-#catcher svg { width: 96px; }
+#catcher { position: absolute; bottom: 0; width: 130px; transform: translateX(-50%); pointer-events: none; }
+#catcher svg { width: 110px; }
 .item { position: absolute; font-size: 38px; transform: translate(-50%, -50%); pointer-events: none; }
 .result { position: absolute; inset: auto 24px; top: 25%; }
 .on { outline: 3px solid #ff8a5c; }
@@ -92,3 +92,16 @@ nav button.active { background: #ffe3d3; }
 @keyframes shake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 @keyframes spin { to { transform: rotateY(360deg); } }
 @keyframes dance { 25% { transform: rotate(-12deg) translateY(-12px); } 75% { transform: rotate(12deg) translateY(-12px); } }
+
+/* 3D และหน้าจอใหม่ */
+.pet3d { display: block; width: 100%; height: 250px; touch-action: pan-y; }
+.scene-room .hero { bottom: 4px; }
+#catcher .pet3d { height: 130px; }
+#sickbar { background: #ffe1e1; color: #b32f2f; border-radius: 14px; padding: 8px; font-size: 14px; }
+.clinic { background: linear-gradient(#e3f6f2 72%, #b9ddd6 72%); }
+.quest button { flex: none; }
+.item { padding: 6px; }
+.field-bubble .item { pointer-events: auto; font-size: 48px; cursor: pointer; }
+#field.field-memory { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }
+.flip { font-size: 40px; }
+.flip.done { background: #dff5e1; }

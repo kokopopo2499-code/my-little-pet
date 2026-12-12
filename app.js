@@ -19,7 +19,7 @@ const $ = id => document.getElementById(id);
 const clamp = n => Math.max(0, Math.min(100, n));
 
 function show(name) {
-  ['start', 'create', 'room', 'edit', 'play'].forEach(s => $('screen-' + s).hidden = s !== name);
+  ['start', 'create', 'room', 'edit', 'play', 'vet'].forEach(s => $('screen-' + s).hidden = s !== name);
 }
 
 // ค่าสถานะลดลงตามเวลาจริง แม้ปิดเกม
@@ -28,6 +28,22 @@ function applyTime() {
   const hours = Math.max(0, (now - game.updatedAt) / 3600000);
   for (const key in STATS) game.stats[key] = clamp(game.stats[key] - DECAY_PER_HOUR[key] * hours);
   game.updatedAt = now;
+  checkHealth();
+}
+
+// แสดงตัวสัตว์ 3D (ถ้าเครื่องไม่รองรับจะใช้ภาพ 2D)
+function petView(el, options = {}) {
+  const o = Object.assign({
+    type: game ? game.pet.type : 'cat',
+    stage: game ? stageId() : 'baby',
+    mood: 'happy',
+    anim: 'idle',
+    wear: game ? game.wear : {},
+    walk: false
+  }, options);
+  o.look = Object.assign(defaultLook(o.type), options.look || (game && game.pet.look));
+  if (Pet3D.ok) Pet3D.show(el, o);
+  else el.innerHTML = drawPet(o.type, o.mood === 'sick' ? 'sad' : o.mood, o.look, o.stage);
 }
 
 function save() {
@@ -37,7 +53,9 @@ function save() {
 function render() {
   renderGame();
   $('title').textContent = game.pet.name;
-  $('owner').textContent = 'ผู้ดูแล: ' + game.player;
+  $('owner').textContent = `ผู้ดูแล: ${game.player} • 🪙 ${game.coins}`;
+  $('sickbar').hidden = !game.sick;
+  renderShop();
   $('stats').innerHTML = Object.keys(STATS).map(key => {
     const v = Math.round(game.stats[key]);
     return `<div class="stat" title="${STATS[key]}"><b>${ICONS[key]}</b><div class="bar"><i class="${v < 30 ? 'low' : ''}" style="width:${v}%"></i></div>${v}</div>`;
@@ -53,7 +71,12 @@ function render() {
     img.src = game.pet.photo;
     $('room-pet').replaceChildren(img);
   } else {
-    $('room-pet').innerHTML = drawPet(game.pet.type, tempMood || (sad ? 'sad' : 'happy'), game.pet.look, stageId());
+    petView($('room-pet'), {
+      mood: tempMood || (game.sick ? 'sick' : sad ? 'sad' : 'happy'),
+      anim: tempAnim || 'idle',
+      walk: true
+    });
+    $('room-pet').className = 'hero ' + (Pet3D.ok ? '' : tempAnim ? 'act-' + tempAnim : 'idle');
   }
   $('btn-view').hidden = !hasPhoto;
   $('btn-view').textContent = showPhoto ? '🎨 ดูตัวการ์ตูน' : '📷 ดูรูปจริง';
@@ -141,6 +164,10 @@ function act(action) {
     return;
   }
   checkDaily();
+  if (game.sick && action.anim === 'play') {
+    $('message').textContent = 'ป่วยอยู่ เล่นไม่ไหว พาไปหาหมอก่อนนะ';
+    return;
+  }
   // เควสนับทุกครั้ง แต่แต้มโบนัสได้เฉพาะตอนที่สัตว์ต้องการจริง
   const main = Object.keys(action.change)[0];
   const needed = game.stats[main] < 90;
@@ -185,9 +212,9 @@ ACTIONS.forEach(action => {
 });
 
 initGame();
-$('start-pet').innerHTML = game
-  ? drawPet(game.pet.type, 'happy', game.pet.look)
-  : drawPet('cat', 'happy');
+initShop();
+if (game) checkDaily();
+petView($('start-pet'));
 if (game) $('btn-start').textContent = 'เล่นต่อ';
 $('btn-start').onclick = () => game ? enterRoom() : show('create');
 
@@ -224,7 +251,7 @@ const LOOK_KEYS = ['ears', 'muzzle', 'pattern', 'tail', 'main', 'patch'];
 let pickTarget = 'main';
 
 const readLook = () => Object.fromEntries(LOOK_KEYS.map(k => [k, $('look-' + k).value]));
-const preview = () => $('edit-pet').innerHTML = drawPet(game.pet.type, 'happy', readLook(), stageId());
+const preview = () => petView($('edit-pet'), { look: readLook() });
 
 function setPick(target) {
   pickTarget = target;
