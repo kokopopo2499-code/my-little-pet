@@ -21,6 +21,9 @@ input, select { width: 100%; padding: 12px; margin-top: 4px; border: 2px solid #
 .bar i { display: block; height: 100%; background: #6cc070; }
 .bar i.low { background: #e85d5d; }
 #message { min-height: 1.5em; }
-.hero.jump svg { animation: jump .6s ease 2; }
+.photo { width: 220px; max-width: 100%; max-height: 260px; object-fit: contain; border-radius: 18px; margin: 0 auto; }
+.row { display: flex; gap: 10px; }
+.row button { flex: 1; }
+.hero.jump img, .hero.jump svg { animation: jump .6s ease 2; }
 @keyframes breathe { 50% { transform: scale(1.03, .97); } }
 @keyframes jump { 50% { transform: translateY(-24px); } }

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MY LITTLE PET</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main>
@@ -26,6 +26,10 @@
           <option value="dog">หมา</option>
         </select>
       </label>
+      <label>รูปสัตว์เลี้ยง (ไม่ใส่ก็ได้)
+        <input type="file" id="create-photo" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <img id="preview" class="photo" alt="ตัวอย่างรูป" hidden>
       <button class="primary">สร้างสัตว์เลี้ยง</button>
     </form>
   </section>
@@ -37,13 +41,18 @@
     </header>
     <div id="stats"></div>
     <div class="room"><div id="room-pet" class="hero"></div></div>
+    <div class="row">
+      <button id="btn-view" hidden></button>
+      <button id="btn-photo"></button>
+    </div>
+    <input type="file" id="room-photo" accept="image/jpeg,image/png,image/webp" hidden>
     <p id="message" aria-live="polite"></p>
     <div id="actions"></div>
     <button id="btn-reset" class="link">ลบเซฟและเริ่มใหม่</button>
   </section>
 </main>
-<script src="storage.js"></script>
-<script src="pet.js"></script>
-<script src="app.js"></script>
+<script src="storage.js?v=3"></script>
+<script src="pet.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
